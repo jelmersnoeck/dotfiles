@@ -7,6 +7,7 @@ export OS=`uname -s`
 export PATH="/usr/local/opt/gnu-sed/libexec/gnubin:$PATH"
 export PATH="$HOME/.bin:$PATH"
 export PATH=$PATH:/usr/local/sbin
+export PATH=$PATH:/Users/jelmersnoeck/.local/bin
 export PATH=/usr/local/share/npm/bin:$PATH
 export PATH="./.bundle/bin:$PATH"
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
@@ -19,6 +20,10 @@ export EDITOR='vim';
 
 # Golang exports
 export GOPATH="/Users/jelmersnoeck/go"
+export GOPRIVATE=github.com/keycardlabs/*
+export GONOSUMDB=github.com/keycardlabs/*
+export GOSUMDB=off
+
 export PATH=$PATH:$GOPATH/bin
 
 # CDPATH allows you to easily cd into paths without having to type the full path
@@ -27,6 +32,3 @@ export CDPATH=.:$HOME:$GOPATH/src:$GOPATH/src/golang.org:$GOPATH/src/github.com:
 
 export PATH=$PATH:$HOME/.linkerd2/bin
 
-export GOPRIVATE=github.com/keycardlabs/*
-export GONOSUMDB=github.com/keycardlabs/*
-export GOSUMDB=off
