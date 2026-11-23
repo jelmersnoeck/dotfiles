@@ -1,3 +1,7 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/jelmersnoeck/.docker/bin"
+# End of Docker Desktop section.
+
 # Load Homebrew if we're on a Mac
 if [[ `uname` == 'Darwin' ]]; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
@@ -28,10 +32,9 @@ source ~/.bash/prompt
 # Set up direnv
 eval "$(direnv hook bash)"
 
-# Added by OrbStack: command-line tools and integration
-# This won't be added again if you remove it.
-source ~/.orbstack/shell/init.bash 2>/dev/null || :
-export DOCKER_HOST="unix:///Users/jelmersnoeck/.orbstack/run/docker.sock"
-
 # Added by swiftly
 . "/Users/jelmersnoeck/.swiftly/env.sh"
+
+# >>> Codex installer >>>
+export PATH="/Users/jelmersnoeck/.local/bin:$PATH"
+# <<< Codex installer <<<

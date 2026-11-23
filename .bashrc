@@ -29,3 +29,5 @@
 [ -n "$PS1" ] && source ~/.bash_profile;
 
 . "$HOME/.local/bin/env"
+
+export LOCALDEV_REPOS_BASE_DIR=/Users/jelmersnoeck/Projects

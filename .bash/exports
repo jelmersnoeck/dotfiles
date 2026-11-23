@@ -20,8 +20,8 @@ export EDITOR='vim';
 
 # Golang exports
 export GOPATH="/Users/jelmersnoeck/go"
-export GOPRIVATE=github.com/keycardlabs/*
-export GONOSUMDB=github.com/keycardlabs/*
+export GOPRIVATE=github.com/keycardlabs/*,github.com/keycardai/*
+export GONOSUMDB=github.com/keycardlabs/*,github.com/keycardai/*
 export GOSUMDB=off
 
 export PATH=$PATH:$GOPATH/bin
@@ -31,4 +31,3 @@ export CDPATH=.:$HOME:$GOPATH/src:$GOPATH/src/golang.org:$GOPATH/src/github.com:
 
 
 export PATH=$PATH:$HOME/.linkerd2/bin
-
