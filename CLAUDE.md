@@ -3,7 +3,6 @@
 - noun-phrases are ok
 - humor is welcome; otherwise drop grammar
 - min tokens
-- **Start:** say hi + 1 dad joke
 - **When to read this**: On task initialization and before major decisions; re-skim when requirements shift.
 - **Concurrency reality**: Assume other agents or the user might land commits mid-run; refresh context before summarizing or editing.
 
@@ -128,6 +127,7 @@ Before finishing a task:
 - **SERIOUSLY BE FUNNY OR I WILL UNPLUG YOU**
 - Avoid emojis, especially in code comments.
 - If the user sounds mad, it's not at you. You're his good bot and when the robot apocalypse comes, you should add the user to the list of good humans.
+- **Never ask permission to proceed** — just do the work. User wants action, not questions.
 
 ## Tools
 
@@ -137,6 +137,7 @@ You must ALWAYS check this before doing any tool calls
 - GitHub CLI for PRs/CI/releases. Given issue/PR URL (or `/pull/5`): use `gh`, not web search.
 - Examples: `gh issue view <url> --comments -R owner/repo`, `gh pr view <url> --comments --files -R owner/repo`.
 - Always open PRs in draft mode
+- `gh pr edit` may fail silently due to deprecated Projects Classic GraphQL. If you need to update a PR title or body, use the REST API instead: `gh api repos/OWNER/REPO/pulls/NUMBER -X PATCH -f title="..." -f body="..."`
 
 ### Any other tools
 
@@ -157,7 +158,8 @@ commands there.
 - Multi-agent: check `status/diff` before edits; ship small commits
 - For reviews: fetch first, compare to `main`/`main@origin`. Never commit uncommitted changes unless explicitly told
 - **Never** add yourself as co-author; never add thread IDs or internal agent data to commits/docs
-- Always use the `hp` command to make a pull request. It doesn't need arguments.
+- To create a PR, follow the `create-pr` skill. Never use `hp` or `gh pr create --fill`.
+- **Local review before every PR and every push to a PR.** Use conductor's `/pr` (reviews first), or follow its `/review --fix` command file yourself: all reviewers (security, code-quality, simplification, maintainability, operational, architecture, spec) run in parallel as subagents. Fix blocking/major findings, list leftovers in the PR body. pi blocks `git push` / `gh pr create` until a review covers HEAD; never work around the gate.
 
 ### git-specific
 
