@@ -7,6 +7,9 @@ command = /opt/homebrew/bin/bash
 font-size = 16
 
 # Clipboard
-copy-on-select = clipboard
+copy-on-select = false
 clipboard-read = allow
 clipboard-write = allow
+
+# Theme
+theme = Alabaster
