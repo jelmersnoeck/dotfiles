@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Daily run of ~/.bin/cache-gc (caps Go, npm, Pulumi and pnpm caches).
+  If the Mac is asleep at 03:00, launchd runs it once on wake.
+
+  Install:
+    cp install/launchagents/com.jelmersnoeck.cache-gc.plist ~/Library/LaunchAgents/
+    launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.jelmersnoeck.cache-gc.plist
+  Run now:   launchctl kickstart "gui/$(id -u)/com.jelmersnoeck.cache-gc"
+  Logs:      ~/Library/Logs/cache-gc.log
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.jelmersnoeck.cache-gc</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/jelmersnoeck/.bin/cache-gc</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+	</dict>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>3</integer>
+		<key>Minute</key>
+		<integer>0</integer>
+	</dict>
+	<key>LowPriorityIO</key>
+	<true/>
+	<key>Nice</key>
+	<integer>10</integer>
+	<key>StandardOutPath</key>
+	<string>/Users/jelmersnoeck/Library/Logs/cache-gc.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/jelmersnoeck/Library/Logs/cache-gc.log</string>
+</dict>
+</plist>

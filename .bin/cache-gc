@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+#
+# cache-gc: keep developer caches under a size cap.
+#
+# None of these tools cap their own cache, so this script does it for them.
+# Each cache is measured; if it exceeds its cap it is cleared with the tool's
+# own command. pnpm's store is pruned every run since prune only drops
+# packages no project references.
+#
+#   cache          cap env var (GiB)        default  action when over cap
+#   ------------   ----------------------   -------  -----------------------
+#   Go modules     CACHE_GC_GO_MOD_GB       20       go clean -modcache
+#   Go build       CACHE_GC_GO_BUILD_GB     10       go clean -cache
+#   npm            CACHE_GC_NPM_GB          5        rm <npm cache>/_cacache
+#   Pulumi         CACHE_GC_PULUMI_GB       5        pulumi plugin rm --all
+#   pnpm store     (none)                   -        pnpm store prune
+#
+# The Go build cache already trims entries unused for 5 days on its own; the
+# cap only catches bursts.
+#
+# Usage: cache-gc [--dry-run]
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+readonly GO_MOD_CAP_GB="${CACHE_GC_GO_MOD_GB:-20}"
+readonly GO_BUILD_CAP_GB="${CACHE_GC_GO_BUILD_GB:-10}"
+readonly NPM_CAP_GB="${CACHE_GC_NPM_GB:-5}"
+readonly PULUMI_CAP_GB="${CACHE_GC_PULUMI_GB:-5}"
+
+DRY_RUN=0
+FAILED=0
+
+log() {
+  printf '%s %s\n' "$(date '+%Y-%m-%dT%H:%M:%S')" "$*"
+}
+
+err() {
+  log "ERROR: $*" >&2
+}
+
+# Runs a command, or only logs it when in dry-run mode. Failures are logged
+# and recorded so the script exits non-zero, but the other caches still run.
+run() {
+  if (( DRY_RUN )); then
+    log "dry-run: $*"
+    return
+  fi
+  log "run: $*"
+  if ! "$@"; then
+    err "command failed: $*"
+    FAILED=1
+  fi
+}
+
+# Clears a cache with the given command when it is larger than cap_gb.
+enforce_cap() {
+  local name="$1"
+  local dir="$2"
+  local cap_gb="$3"
+  shift 3
+
+  local out size=0 cap
+  cap=$(( cap_gb * 1024 * 1024 ))
+  if [[ -d "${dir}" ]]; then
+    # du exits non-zero when files vanish mid-scan (e.g. a concurrent
+    # go clean); its total is still a usable lower bound.
+    if ! out="$(du -sk "${dir}" 2> /dev/null)"; then
+      err "${name}: du could not read all of ${dir}, size is approximate"
+    fi
+    size="${out%%[[:space:]]*}"
+  fi
+
+  if (( size <= cap )); then
+    log "${name}: $(( size / 1024 )) MiB <= ${cap_gb} GiB cap, keeping"
+    return
+  fi
+  log "${name}: $(( size / 1024 )) MiB > ${cap_gb} GiB cap, clearing"
+  run "$@"
+}
+
+require() {
+  local tool="$1"
+  if ! command -v "${tool}" > /dev/null; then
+    err "${tool} not found on PATH (${PATH}), skipping its caches"
+    FAILED=1
+    return 1
+  fi
+}
+
+gc_go() {
+  require go || return 0
+  local modcache gocache
+  modcache="$(go env GOMODCACHE)"
+  gocache="$(go env GOCACHE)"
+  enforce_cap "go modules" "${modcache}" "${GO_MOD_CAP_GB}" \
+    go clean -modcache
+  enforce_cap "go build" "${gocache}" "${GO_BUILD_CAP_GB}" \
+    go clean -cache
+}
+
+gc_npm() {
+  local npm_cache="${npm_config_cache:-${HOME}/.npm}"
+  enforce_cap "npm" "${npm_cache}/_cacache" "${NPM_CAP_GB}" \
+    rm -rf "${npm_cache}/_cacache"
+}
+
+gc_pulumi() {
+  require pulumi || return 0
+  local plugins="${PULUMI_HOME:-${HOME}/.pulumi}/plugins"
+  enforce_cap "pulumi plugins" "${plugins}" "${PULUMI_CAP_GB}" \
+    pulumi plugin rm --all --yes --non-interactive
+}
+
+gc_pnpm() {
+  require pnpm || return 0
+  log "pnpm store: pruning unreferenced packages"
+  run pnpm store prune
+}
+
+main() {
+  case "${1:-}" in
+    --dry-run) DRY_RUN=1 ;;
+    "") ;;
+    *)
+      err "unknown argument: $1 (usage: cache-gc [--dry-run])"
+      exit 2
+      ;;
+  esac
+
+  # launchd starts jobs in /, which is read-only; pnpm writes temp files
+  # to the working directory.
+  cd "${HOME}"
+
+  log "cache-gc start (dry_run=${DRY_RUN})"
+  gc_go
+  gc_npm
+  gc_pulumi
+  gc_pnpm
+  log "cache-gc done (failed=${FAILED})"
+  (( FAILED == 0 ))
+}
+
+main "$@"

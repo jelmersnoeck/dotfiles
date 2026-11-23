@@ -25,3 +25,9 @@ coverage.html
 
 cdk.context.json
 settings.local.json
+.forge-session
+
+**/.claude/settings.local.json
+
+# vendored binaries
+.bin/sprite
